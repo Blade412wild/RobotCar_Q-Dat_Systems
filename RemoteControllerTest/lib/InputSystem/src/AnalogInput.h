@@ -5,11 +5,15 @@
 #include "Vector2.h"
 
 typedef struct {
-    const uint8_t Pin;
-    float CurrentValue;
+    uint8_t Pin;
+    int RawValue;
     Vector2 Thresholds;
 
 
 } AnalogInput;
+
+void ReadAnalogInput(AnalogInput* inputPtr);
+
+void InitInput(AnalogInput* inputPtr);
 
 #endif
