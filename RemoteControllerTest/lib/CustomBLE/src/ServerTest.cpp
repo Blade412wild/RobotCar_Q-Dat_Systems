@@ -17,7 +17,8 @@
 #define ROBOTSTATE_SERVICE_UUID "ccd32cb8-b5d2-4d68-90b5-09b9ee575edd"
 #define ROBOTCAR_CURRENTSTATE_CHARACTERISTIC_UUID "82556625-d302-4dc1-b0d4-bed5406db8b7"
 
-#define LED_PIN 4
+#define CONNECTED_LED_PIN 4
+#define TURBO_LED_PIN 5
 
 // Called whenever the Controller writes a value
 class LEDCallbacks : public BLECharacteristicCallbacks
@@ -31,60 +32,63 @@ class LEDCallbacks : public BLECharacteristicCallbacks
     if (value == "1")
     {
 
-      digitalWrite(LED_PIN, HIGH);
+      digitalWrite(TURBO_LED_PIN, HIGH);
       Serial.println("LED ON");
     }
     else if (value == "0")
     {
 
-      digitalWrite(LED_PIN, LOW);
+      digitalWrite(TURBO_LED_PIN, LOW);
       Serial.println("LED OFF");
     }
     else
     {
-
       Serial.println("Unknown command");
     }
   }
 };
 
-/*
-
 class OnConnectionCallBack : public BLEServerCallbacks
 {
 
- void onConnect(BLEServer* pServer){
-  digitalWrite(LED_PIN, HIGH);
-  Serial.print("CONNECTED");
+  void onConnect(BLEServer *pServer)
+  {
+    digitalWrite(CONNECTED_LED_PIN, HIGH);
+    Serial.print("CONNECTED");
+  }
 
- }
-
- void onDisconnect(BLEServer* pServer){
-  digitalWrite(LED_PIN, LOW);
-  Serial.print("DISCONNECTED");
- }   
-
+  void onDisconnect(BLEServer *pServer)
+  {
+    digitalWrite(CONNECTED_LED_PIN, LOW);
+    Serial.print("DISCONNECTED");
+    //  StartAdvertising();
+    BLEDevice::startAdvertising();
+  }
 };
-*/
-
 
 void SetupGATTServer()
 {
   Serial.begin(115200);
   Serial.println("Starting BLE work!");
 
-  pinMode(LED_PIN, OUTPUT);
+  pinMode(CONNECTED_LED_PIN, OUTPUT);
+  pinMode(TURBO_LED_PIN, OUTPUT);
 
   delay(1000);
 
   BLEDevice::init("RobotCar");
   BLEServer *pServer = BLEDevice::createServer();
-  
-  //pServer->setCallbacks(new OnConnectionCallBack());
+
+  pServer->setCallbacks(new OnConnectionCallBack());
 
   SetupMoveService(pServer);
   SetupRobotStateService(pServer);
 
+  StartAdvertising();
+}
+
+void StartAdvertising()
+{
   // BLEAdvertising *pAdvertising = pServer->getAdvertising();  // this still is working for backward compatibility
   BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
   pAdvertising->addServiceUUID(MOVE_SERVICE_UUID);
@@ -94,7 +98,6 @@ void SetupGATTServer()
   pAdvertising->setMinPreferred(0x12);
   BLEDevice::startAdvertising();
   Serial.println("Characteristic defined! Now you can read it in your phone!");
-
 }
 
 void SetupMoveService(BLEServer *pServer)

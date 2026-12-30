@@ -11,6 +11,7 @@
 void SetupGATTServer();
 void SetupMoveService(BLEServer *pServer);
 void SetupRobotStateService(BLEServer *pServer);
+void StartAdvertising();
 
 
 #endif
