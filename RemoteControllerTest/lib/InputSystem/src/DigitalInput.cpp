@@ -5,9 +5,11 @@ void ReadDigitalInput(DigitalInput* inputPtr){
 
     if(inputPtr->CurrentValue != inputPtr->PreviousValue){
         // buttonState changed
-        Serial.printf(" | pin(%d) = %d | ",inputPtr->Pin, inputPtr->CurrentValue);
+        //Serial.printf(" | pin(%d) = %d | ",inputPtr->Pin, inputPtr->CurrentValue);
         inputPtr->PreviousValue = inputPtr->CurrentValue;
+
+        //tijdelijke check
+        Invoke(&inputPtr->OnValueChanged);
     }
-
-
+    
 }

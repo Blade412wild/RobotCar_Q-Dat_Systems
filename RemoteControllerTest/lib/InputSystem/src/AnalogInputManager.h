@@ -6,16 +6,13 @@
 
 #define MAXANALOGINPUTS 6
 
+extern Manager AnalogInputManager;
 
-AnalogInput analogInputs[MAXANALOGINPUTS];
+extern AnalogInput analogInputs[MAXANALOGINPUTS];
+
 void _InitAnalogInputManager();
 void _UpdateAnalogInputManager();
 void _DestroyAnalogManager();
 
-static Manager AnalogInputManager = {
-    .Init = _InitAnalogInputManager,
-    .Update = _UpdateAnalogInputManager,
-    .Destroy = _DestroyAnalogManager,
-};
 
 #endif

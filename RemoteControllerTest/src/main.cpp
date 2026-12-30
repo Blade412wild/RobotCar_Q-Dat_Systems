@@ -5,17 +5,18 @@
 void setup()
 {
     // using Controller
-    //SetupController();
+    SetupController();
+    
 
     // using RobotCar
-    SetupRobotCar();
+    //SetupRobotCar();
 }
 
 void loop()
 {
     // using Controller
-    //UpdateController();
+    UpdateController();
 
     // using RobotCar
-    UpdateRobotCar();
+    //UpdateRobotCar();
 }

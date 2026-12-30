@@ -1,6 +1,11 @@
 
 #include "AnalogInputManager.h"
 
+Manager AnalogInputManager = {
+    .Init = _InitAnalogInputManager,
+    .Update = _UpdateAnalogInputManager,
+    .Destroy = _DestroyAnalogManager,
+};
 
 void _InitAnalogInputManager(){
     Serial.println("init analogManager");

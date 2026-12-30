@@ -61,14 +61,14 @@ class OnConnectionCallBack : public BLEServerCallbacks
   {
     digitalWrite(CONNECTED_LED_PIN, LOW);
     Serial.print("DISCONNECTED");
-    //  StartAdvertising();
     BLEDevice::startAdvertising();
   }
+
 };
 
 void SetupGATTServer()
 {
-  Serial.begin(115200);
+  //Serial.begin(115200);
   Serial.println("Starting BLE work!");
 
   pinMode(CONNECTED_LED_PIN, OUTPUT);
@@ -84,10 +84,10 @@ void SetupGATTServer()
   SetupMoveService(pServer);
   SetupRobotStateService(pServer);
 
-  StartAdvertising();
+  SetupAdvertising();
 }
 
-void StartAdvertising()
+void SetupAdvertising()
 {
   // BLEAdvertising *pAdvertising = pServer->getAdvertising();  // this still is working for backward compatibility
   BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
