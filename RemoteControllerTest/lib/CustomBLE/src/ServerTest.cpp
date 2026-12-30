@@ -48,6 +48,8 @@ class LEDCallbacks : public BLECharacteristicCallbacks
   }
 };
 
+/*
+
 class OnConnectionCallBack : public BLEServerCallbacks
 {
 
@@ -63,6 +65,7 @@ class OnConnectionCallBack : public BLEServerCallbacks
  }   
 
 };
+*/
 
 
 void SetupGATTServer()
@@ -70,12 +73,14 @@ void SetupGATTServer()
   Serial.begin(115200);
   Serial.println("Starting BLE work!");
 
+  pinMode(LED_PIN, OUTPUT);
+
   delay(1000);
 
   BLEDevice::init("RobotCar");
   BLEServer *pServer = BLEDevice::createServer();
   
-  pServer->setCallbacks(new OnConnectionCallBack());
+  //pServer->setCallbacks(new OnConnectionCallBack());
 
   SetupMoveService(pServer);
   SetupRobotStateService(pServer);
