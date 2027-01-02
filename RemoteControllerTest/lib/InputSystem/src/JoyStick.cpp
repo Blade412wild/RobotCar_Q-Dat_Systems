@@ -1,29 +1,100 @@
 
 #include "JoyStick.h"
 
-void InitJoyStick(JoyStick *joyStickPtr)
+void InitJoyStick(JoyStick *joyStickPtr, int inputIndexX, int inputIndexY)
 {
-    InitInput(&joyStickPtr->InputX);
-    InitInput(&joyStickPtr->InputY);
+    joyStickPtr->InputX = GetAnalogInput(inputIndexX);
+    joyStickPtr->InputY = GetAnalogInput(inputIndexY);
+
+    InitEvent(&joyStickPtr->OnValueChanged);
+
+    // AddListener(&joyStickPtr->InputX->OnValueChanged, _HandleInputChangedX);
+    // AddListener(&joyStickPtr->InputY->OnValueChanged, _HandleInputChangedY);
 }
 
-void UpdateJoyStickInput(JoyStick *joyStickPtr)
+void UpdateJoystick(JoyStick *joyStickPtr)
 {
-    //Serial.printf(" before : | X : %d | y : %d | \n", joyStickPtr->InputX.RawValue, joyStickPtr->InputY.RawValue);
+    Vector2 value;
 
+    value.x = joyStickPtr->InputX->RawValue;
+    value.y = joyStickPtr->InputY->RawValue;
 
-    ReadAnalogInput(&joyStickPtr->InputX);
-    ReadAnalogInput(&joyStickPtr->InputY);
+    value.x = _ReverseValue(value.x, DAC_RESOLUTION);
+    value.y = _ReverseValue(value.y, DAC_RESOLUTION);
 
-    //Serial.printf(" after : | X : %d | y : %d | \n", joyStickPtr->InputX.RawValue, joyStickPtr->InputY.RawValue);
+    if (_IsValueInsideOfDeadZone(value.x))
+    {
+        value.x = JoyStickMiddle;
+    }
 
+    if (_IsValueInsideOfDeadZone(value.y))
+    {
+        value.y = JoyStickMiddle;
+    }
 
-    int xValue = joyStickPtr->InputX.RawValue ;/// 100.0f;
-    int yValue = joyStickPtr->InputY.RawValue ;/// 100.0f;
+    joyStickPtr->CurrentValue.x = _normalizeVector(value.x);
+    joyStickPtr->CurrentValue.y = _normalizeVector(value.y);
 
-    joyStickPtr->Value.x = xValue;
-    joyStickPtr->Value.y = yValue;
+    // joyStickPtr->CurrentValue.x = value.x;
+    // joyStickPtr->CurrentValue.y = value.y;
 
-    Serial.printf(" | Vector2(%d, %d) | ", xValue, yValue);
-    // Serial.printf("Vector2(%d, %d)\n", joyStickPtr->Value.x, joyStickPtr->Value.y);
+    bool xChanged = false;
+    bool yChanged = false;
+
+    if (_DidValueChangedEnough(joyStickPtr->PreviousRawValue.x, value.x, stepDistance))
+    {
+        xChanged = true;
+        joyStickPtr->PreviousRawValue.x = value.x;
+    }
+
+    if (_DidValueChangedEnough(joyStickPtr->PreviousRawValue.y, value.y, stepDistance))
+    {
+        yChanged = true;
+        joyStickPtr->PreviousRawValue.y = value.y;
+    }
+
+    if (xChanged || yChanged)
+    {
+        Invoke(&joyStickPtr->OnValueChanged);
+    }
 }
+
+bool _DidValueChangedEnough(int oldValue, int newValue, int stepSize)
+{
+    if (newValue < oldValue - stepSize || newValue > oldValue + stepSize)
+        return true;
+
+    return false;
+}
+
+bool _IsValueInsideOfDeadZone(int currentValue)
+{
+    if (currentValue > DeadZoneBottom && currentValue < DeadZoneTop)
+        return true;
+
+    return false;
+}
+
+int _ReverseValue(int currentValue, int maxValue)
+{
+    int value = maxValue - currentValue;
+
+    if (value == 1)
+    {
+        value = 0;
+    }
+
+    return value;
+}
+
+float _normalizeVector(float value)
+{
+    float mappedValue = _mapValue(value, 0, DAC_RESOLUTION, -1.0f, 1.0f);
+    return mappedValue;
+}
+
+float _mapValue(float currentValue, float oldMin, float oldMax, float newMin, float newMax)
+{
+    return (currentValue - oldMin) * (newMax - newMin) / (oldMax - oldMin) + newMin;
+}
+

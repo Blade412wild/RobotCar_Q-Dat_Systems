@@ -1,5 +1,7 @@
 #include "Controller.h"
 
+JoyStick Joystick;
+
 void SetupController()
 {
     Serial.begin(9600);
@@ -7,14 +9,14 @@ void SetupController()
 
     InputManager.Init();
     _SetupButtonEvents();
-    //SetupClient();
-
+    // SetupClient();
 }
 
 void UpdateController()
 {
-    //UpdateClient();
+    // UpdateClient();
     InputManager.Update();
+    UpdateJoystick(&Joystick);
 }
 
 void _SetupButtonEvents(void)
@@ -25,9 +27,12 @@ void _SetupButtonEvents(void)
     DigitalInput *digitalPtr03 = GetDigitalInput(BUTTON_03);
 
     AddListener(&digitalPtr00->OnValueChanged, _HandleButton00ValueChanged);
-    AddListener(&digitalPtr01->OnValueChanged, _HandleButton00ValueChanged);
-    AddListener(&digitalPtr02->OnValueChanged, _HandleButton00ValueChanged);
-    AddListener(&digitalPtr03->OnValueChanged, _HandleButton00ValueChanged);
+    AddListener(&digitalPtr01->OnValueChanged, _HandleButton01ValueChanged);
+    AddListener(&digitalPtr02->OnValueChanged, _HandleButton02ValueChanged);
+    AddListener(&digitalPtr03->OnValueChanged, _HandleButton03ValueChanged);
+
+    InitJoyStick(&Joystick, JOYSTICK[0], JOYSTICK[1]);
+    AddListener(&Joystick.OnValueChanged, _HandleJoystickValueChanged);
 }
 
 void _HandleButton00ValueChanged(void)
@@ -50,8 +55,19 @@ void _HandleButton03ValueChanged(void)
     _ShowButtonValue(GetDigitalInput(BUTTON_03), BUTTON_03);
 }
 
+void _HandleJoystickValueChanged(void)
+{
+    _ShowJoystickValue(&Joystick);
+}
+
 void _ShowButtonValue(DigitalInput *digInputPtr, int index)
 {
     Serial.printf("callback Button %d : ", index);
     Serial.println(digInputPtr->CurrentValue);
+}
+
+void _ShowJoystickValue(JoyStick *joyStickPtr)
+{
+    Serial.printf("joystick : (%f, %f) \n", joyStickPtr->CurrentValue.x, joyStickPtr->CurrentValue.y);
+    // Serial.println(joyStickPtr->CurrentValue);
 }

@@ -11,7 +11,9 @@
 #define BUTTON_02 2
 #define BUTTON_03 3
 
-#define JOYSTICK_01 0
+// index place within input array
+#define JOYSTICK ((const uint8_t[2]){0, 1})
+
 // #define JOYSTICK_02 0
 // #define TRIGGER_R1 0
 // #define TRIGGER_R2 0
@@ -19,9 +21,6 @@
 // #define TRIGGER_L2 0
 
 extern Manager InputManager;
-
-DigitalInput* GetDigitalInput(uint8_t index);
-AnalogInput* GetAnalogInput(uint8_t index);
 
 void _InitInputManager(void);
 void _UpdateInputManager(void);

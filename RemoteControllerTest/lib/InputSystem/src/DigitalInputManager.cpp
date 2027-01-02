@@ -13,7 +13,7 @@ DigitalInput digitalInput02 = {.Pin = 6, .HighSignal = 0};
 DigitalInput digitalInput03 = {.Pin = 4, .HighSignal = 0};
 
 // needs to be in the same order as the inputs in de InputManager
-DigitalInput digitalInputs[MAXDIGITALINPUTS] = {
+DigitalInput digitalInputs[MAX_DIGITAL_INPUTS] = {
     digitalInput00,
     digitalInput01,
     digitalInput02,
@@ -22,10 +22,9 @@ DigitalInput digitalInputs[MAXDIGITALINPUTS] = {
 
 void _InitDigitalInputManager()
 {
-
     Serial.println("Init Digital Input Manager:");
 
-    for (int i = 0; i < MAXDIGITALINPUTS; i++)
+    for (int i = 0; i < MAX_DIGITAL_INPUTS; i++)
     {
         DigitalInput* digitalPtr = &digitalInputs[i];
 
@@ -41,17 +40,33 @@ void _UpdateDigitalInputManager()
 {
     //Serial.println("Update digitalInputs");
     // reads input
-    for (int i = 0; i < MAXDIGITALINPUTS; i++)
+    for (int i = 0; i < MAX_DIGITAL_INPUTS; i++)
     {
         ReadDigitalInput(&digitalInputs[i]);
 
         //Serial.printf("input %d : %d\n", digitalInputs[i].Index, digitalInputs[i].CurrentValue);
     }
-    delay(100); //TODO moet vervangen worden met een timer, is nu alleen voor eerste test leesbarder
 
     // checks if an input has changed
 }
 
 void _DestroyDigitalInputManager()
 {
+
+}
+
+DigitalInput *GetDigitalInput(uint8_t index)
+{
+    int arrayLenght = sizeof(digitalInputs) / sizeof(digitalInputs[0]);
+
+    if (index > arrayLenght - 1)
+    {
+        Serial.println("!!index from GetDigitalInput is outofbound");
+        return &digitalInputs[0];
+    }
+
+    else
+    {
+        return &digitalInputs[index];
+    }
 }

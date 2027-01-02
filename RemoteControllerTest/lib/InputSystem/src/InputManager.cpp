@@ -16,30 +16,12 @@ void _InitInputManager()
 void _UpdateInputManager()
 {
     DigitalInputManager.Update();
-    //AnalogInputManager.Update();
+    AnalogInputManager.Update();
+    delay(100); // TODO moet vervangen worden met een timer, is nu alleen voor eerste test leesbarder
 }
 
 void _DestroyManager()
 {
+
 }
 
-DigitalInput *GetDigitalInput(uint8_t index)
-{
-    int arrayLenght = sizeof(digitalInputs) / sizeof(digitalInputs[0]);
-
-    if (index > arrayLenght - 1)
-    {
-        Serial.println("!!index from GetDigitalInput is outofbound");
-        return &digitalInputs[0];
-    }
-
-    else
-    {
-        return &digitalInputs[index];
-    }
-}
-
-// AnalogInput *GetAnalogInput(uint8_t index)
-// {
-
-// }

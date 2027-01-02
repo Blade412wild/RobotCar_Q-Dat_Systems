@@ -3,17 +3,20 @@
 
 #include <Arduino.h>
 #include "Vector2.h"
+#include "EventManager.h"
 
-typedef struct {
+typedef struct
+{
     uint8_t Pin;
-    int RawValue;
-    Vector2 Thresholds;
+    uint8_t Index;
 
+    int RawValue;
+    CustomEvent OnValueChanged;
 
 } AnalogInput;
 
-void ReadAnalogInput(AnalogInput* inputPtr);
+void ReadAnalogInput(AnalogInput *inputPtr);
 
-void InitInput(AnalogInput* inputPtr);
+void InitInput(AnalogInput *inputPtr);
 
 #endif
