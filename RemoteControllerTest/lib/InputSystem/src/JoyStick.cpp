@@ -14,62 +14,85 @@ void InitJoyStick(JoyStick *joyStickPtr, int inputIndexX, int inputIndexY)
 
 void UpdateJoystick(JoyStick *joyStickPtr)
 {
-    Vector2 value;
+    Vector2 rawVector2Ptr;
 
-    value.x = joyStickPtr->InputX->RawValue;
-    value.y = joyStickPtr->InputY->RawValue;
+    // setup the rawVector2 and fixed polarity, so 0-4096 instead of 4096-0
+    _SetRawVector2(&rawVector2Ptr, joyStickPtr);
 
-    value.x = _ReverseValue(value.x, DAC_RESOLUTION);
-    value.y = _ReverseValue(value.y, DAC_RESOLUTION);
+    //helps with stick drift
+    _HandleDeadZone(&rawVector2Ptr);
 
-    if (_IsValueInsideOfDeadZone(value.x))
+    // maps the rawVector data to the joystick Input Value -1 -> 1
+    _MapVector2To2DInputVector(&rawVector2Ptr, &joyStickPtr->CurrentValue);
+
+    // checks if step distance is big enough and updates previous value
+    if (_HasValueChanged(&rawVector2Ptr, joyStickPtr))
     {
-        value.x = JoyStickMiddle;
-    }
-
-    if (_IsValueInsideOfDeadZone(value.y))
-    {
-        value.y = JoyStickMiddle;
-    }
-
-    joyStickPtr->CurrentValue.x = _normalizeVector(value.x);
-    joyStickPtr->CurrentValue.y = _normalizeVector(value.y);
-
-    // joyStickPtr->CurrentValue.x = value.x;
-    // joyStickPtr->CurrentValue.y = value.y;
-
-    bool xChanged = false;
-    bool yChanged = false;
-
-    if (_DidValueChangedEnough(joyStickPtr->PreviousRawValue.x, value.x, stepDistance))
-    {
-        xChanged = true;
-        joyStickPtr->PreviousRawValue.x = value.x;
-    }
-
-    if (_DidValueChangedEnough(joyStickPtr->PreviousRawValue.y, value.y, stepDistance))
-    {
-        yChanged = true;
-        joyStickPtr->PreviousRawValue.y = value.y;
-    }
-
-    if (xChanged || yChanged)
-    {
+        // invokes onvalue change event
         Invoke(&joyStickPtr->OnValueChanged);
     }
 }
 
-bool _DidValueChangedEnough(int oldValue, int newValue, int stepSize)
+void _SetRawVector2(Vector2 *rawVector2Ptr, JoyStick *joyStickPtr)
 {
-    if (newValue < oldValue - stepSize || newValue > oldValue + stepSize)
-        return true;
+    rawVector2Ptr->x = joyStickPtr->InputX->RawValue;
+    rawVector2Ptr->y = joyStickPtr->InputY->RawValue;
 
-    return false;
+    // changes the direction so 0-100 becomes 100-0
+    rawVector2Ptr->x = _ReverseValue(rawVector2Ptr->x, DAC_RESOLUTION);
+    rawVector2Ptr->y = _ReverseValue(rawVector2Ptr->y, DAC_RESOLUTION);
+}
+
+void _HandleDeadZone(Vector2 *rawVector2Ptr)
+{
+    // checks if value is in the deadzone
+    if (_IsValueInsideOfDeadZone(rawVector2Ptr->x))
+    {
+        rawVector2Ptr->x = JoyStickMiddle;
+    }
+
+    if (_IsValueInsideOfDeadZone(rawVector2Ptr->y))
+    {
+        rawVector2Ptr->y = JoyStickMiddle;
+    }
 }
 
 bool _IsValueInsideOfDeadZone(int currentValue)
 {
     if (currentValue > DeadZoneBottom && currentValue < DeadZoneTop)
+        return true;
+
+    return false;
+}
+
+bool _HasValueChanged(Vector2 *rawVector2, JoyStick *joyStickPtr)
+{
+    bool xChanged = false;
+    bool yChanged = false;
+
+    if (_DidValueChangeEnough(joyStickPtr->PreviousRawValue.x, rawVector2->x, stepDistance))
+    {
+        xChanged = true;
+        joyStickPtr->PreviousRawValue.x = rawVector2->x;
+    }
+
+    if (_DidValueChangeEnough(joyStickPtr->PreviousRawValue.y, rawVector2->y, stepDistance))
+    {
+        yChanged = true;
+        joyStickPtr->PreviousRawValue.y = rawVector2->y;
+    }
+
+    if (xChanged || yChanged)
+    {
+        return true;
+    }
+
+    return false;
+}
+
+bool _DidValueChangeEnough(int previousValue, int newValue, int stepSize)
+{
+    if (newValue < previousValue - stepSize || newValue > previousValue + stepSize)
         return true;
 
     return false;
@@ -87,14 +110,13 @@ int _ReverseValue(int currentValue, int maxValue)
     return value;
 }
 
-float _normalizeVector(float value)
-{
-    float mappedValue = _mapValue(value, 0, DAC_RESOLUTION, -1.0f, 1.0f);
-    return mappedValue;
-}
-
-float _mapValue(float currentValue, float oldMin, float oldMax, float newMin, float newMax)
+float _MapValue(float currentValue, float oldMin, float oldMax, float newMin, float newMax)
 {
     return (currentValue - oldMin) * (newMax - newMin) / (oldMax - oldMin) + newMin;
 }
 
+void _MapVector2To2DInputVector(Vector2 *rawVector2Ptr, Vector2 *jostickVector2Ptr)
+{
+    jostickVector2Ptr->x = _MapValue(rawVector2Ptr->x, 0, DAC_RESOLUTION, -1.0f, 1.0f);
+    jostickVector2Ptr->y = _MapValue(rawVector2Ptr->y, 0, DAC_RESOLUTION, -1.0f, 1.0f);
+}

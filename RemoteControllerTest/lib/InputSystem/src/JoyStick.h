@@ -28,13 +28,18 @@ void UpdateJoystick(JoyStick *joyStickPtr);
 
 void RemoveListenerToJoystick(JoyStick *joyStickPtr);
 void AddListenerToJoyStick(JoyStick *joyStickPtr);
-
-bool _IsValueInsideOfDeadZone(int currentValue);
-bool _DidValueChangedEnough(int oldValue, int newValue, int stepSize);
-
 int _ReverseValue(int currentValue, int maxValue);
-float _mapValue(float currentValue, float oldMin, float oldMax, float newMin, float newMax);
-float _normalizeVector(float value);
+
+void _SetRawVector2(Vector2 *rawVector2, JoyStick *joyStickPtr);
+
+void _HandleDeadZone(Vector2 *rawVector2);
+bool _IsValueInsideOfDeadZone(int currentValue);
+
+float _MapValue(float currentValue, float oldMin, float oldMax, float newMin, float newMax);
+void _MapVector2To2DInputVector(Vector2 *rawVector2Ptr, Vector2* jostickVector2Ptr);
+
+bool _HasValueChanged(Vector2 *rawVector2, JoyStick *joyStickPtr);
+bool _DidValueChangeEnough(int previousValue, int newValue, int stepSize);
 
 // void _HandleInputChangedX(void);
 // void _HandleInputChangedY(void);
